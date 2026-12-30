@@ -20,7 +20,10 @@ async function main() {
     id = (await ask('bundleIds', { data: { type: 'bundleIds', attributes: { identifier: appId, name: appName.replace(/[^A-Za-z0-9 ]/g, ''), platform: 'IOS' } } })).attributes;
     console.error('Registered the bundle id ' + appId);
   }
-  if (!(await get('apps?limit=200&filter[bundleId]=' + appId)).some(a => a.bundleId === appId)) throw new Error(`Add an app with bundle id ${appId} in App Store Connect first.`);
+  const app = (await ask('apps?limit=200&filter[bundleId]=' + appId)).find(x => x.attributes.bundleId === appId);
+  if (!app) throw new Error(`Add an app with bundle id ${appId} in App Store Connect first.`);
+  const builds = await get(`builds?limit=5&sort=-uploadedDate&filter[app]=${app.id}`);
+  console.error('Builds Apple already has: ' + (builds.map(b => `${b.version} ${b.processingState}`).join(', ') || 'none'));
   console.log(process.env.APPLE_TEAM_ID || id.seedId);
 }
 if (require.main === module) main().catch(e => { console.error('ERROR: ' + e.message); process.exit(1); });
