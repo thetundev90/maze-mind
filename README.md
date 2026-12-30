@@ -33,7 +33,7 @@ Until these are done, the pipeline makes a test build and sends nothing.
 
 1. Register the bundle id in [Identifiers](https://developer.apple.com/account/resources/identifiers/list).
 2. Add the app with that bundle id in [App Store Connect](https://appstoreconnect.apple.com/apps). The name must be unique on the App Store.
-3. In this repository's Settings, Secrets and variables, Actions, add the secrets `ASC_KEY_P8` (full text of the key file), `ASC_KEY_ID` and `ASC_ISSUER_ID`, and the variable `APPLE_TEAM_ID`. The key needs Admin access, which Apple requires for signing without a Mac.
+3. In this repository's Settings, under Environments, prod (or Secrets and variables, Actions), add the secrets `ASC_KEY_P8` (full text of the key file), `ASC_KEY_ID` and `ASC_ISSUER_ID`, and the variable `APPLE_TEAM_ID`. The key needs Admin access, which Apple requires for signing without a Mac.
 4. In App Store Connect, under TestFlight, create an internal group and add yourself.
 
 Never put the key file in this repository. There are no ads or purchases, and the app collects no data.

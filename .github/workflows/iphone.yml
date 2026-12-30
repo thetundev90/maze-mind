@@ -1,6 +1,7 @@
 # Every push and pull request runs the tests. A push to main then builds the iPhone app on GitHub's Macs, which are
 # free for public repositories, and sends it to TestFlight. Until the Apple key is saved it is only a test build.
-# Secrets: ASC_KEY_P8 (text of the key file), ASC_KEY_ID, ASC_ISSUER_ID. Variable: APPLE_TEAM_ID.
+# Secrets: ASC_KEY_P8 (text of the key file), ASC_KEY_ID, ASC_ISSUER_ID. Optional variable: APPLE_TEAM_ID.
+# They can be saved for the whole repository or in its environment called prod.
 name: iPhone app
 on:
   pull_request:
@@ -34,6 +35,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 40
     concurrency: iphone
+    environment: prod
     env:
       HAS_KEY: ${{ secrets.ASC_KEY_P8 != '' }}
       MODE: ${{ inputs.mode || 'testflight' }}
