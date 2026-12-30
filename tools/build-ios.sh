@@ -1,14 +1,17 @@
 #!/bin/bash
-# Builds the iPhone app on a Mac with Xcode 26 or later. Usage: tools/build-ios.sh test | testflight
+# Builds the iPhone app on a Mac with Xcode 26 or later. Usage: tools/build-ios.sh test | testflight | public
 #   test        only checks that the app builds; needs no Apple account
 #   testflight  signs it and sends it to Apple, for your own testers only
+#   public      the same, but the build may go on the public App Store
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
-mode=${1:?test or testflight}
-case $mode in test|testflight) ;; *) echo "Unknown: $mode"; exit 1 ;; esac
+mode=${1:?test, testflight or public}
+case $mode in test|testflight|public) ;; *) echo "Unknown: $mode"; exit 1 ;; esac
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 team=
+# Real ads only in builds for the App Store. Everything else shows Google's test ads, so testers can't harm the AdMob account.
+if [ "$mode" = public ]; then node tools/use-ads.js; export ADS=real; fi
 if [ "$mode" != test ]; then team=$(node tools/check-apple.js); fi
 
 # The logs are public, so the team id and the name on the certificate are left out.
@@ -49,6 +52,7 @@ if [ "$mode" = test ]; then exit 0; fi
 
 printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$work/key.p8"
 sed "s/TEAM_ID/$team/" ios/ExportOptions.plist > "$work/export.plist"
+if [ "$mode" = public ]; then /usr/libexec/PlistBuddy -c 'Delete :testFlightInternalTestingOnly' "$work/export.plist"; fi
 if ! limit 12 "$work/export.log" xcodebuild -exportArchive -archivePath "$work/app.xcarchive" -exportPath "$work/out" \
   -exportOptionsPlist "$work/export.plist" -allowProvisioningUpdates \
   -authenticationKeyPath "$work/key.p8" -authenticationKeyID "$APP_STORE_CONNECT_KEY_IDENTIFIER" \

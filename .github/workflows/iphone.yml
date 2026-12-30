@@ -13,7 +13,7 @@ on:
       mode:
         description: What to do with the build
         type: choice
-        options: [testflight, test]
+        options: [testflight, test, public]
 permissions:
   contents: read
 jobs:
@@ -56,4 +56,4 @@ jobs:
           APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.ASC_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-        run: tools/build-ios.sh testflight
+        run: tools/build-ios.sh "$MODE"
