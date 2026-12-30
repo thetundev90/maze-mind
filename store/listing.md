@@ -4,8 +4,10 @@ The **App Store page** workflow on GitHub reads this file and `app-store.json`, 
 
 - **Name (30 max):** Maze Mind Game
 - **Subtitle (30 max):** Outsmart hounds that learn
+- **Second category:** Entertainment
 - **Category:** Games, with Action and Strategy
 - **Keywords (100 bytes max):** fox,chase,labyrinth,hedge,habit,predict,brain,think,escape,arcade,offline,garden,bluff,swipe,night
+- **Promotional text (170 max):** The hounds learn how you turn. Build a habit, let them count on it, then go the other way. Gather moonberries and keep the pack guessing.
 - **Price:** free, in every country except mainland China and Vietnam, which want a local licence for games
 - **Copyright:** the year and the owner's name, in `app-store.json`
 - **Links:** in `app-store.json`
