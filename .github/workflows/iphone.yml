@@ -32,7 +32,7 @@ jobs:
   build:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    runs-on: macos-26-intel # the same Xcode as macos-26, which often has no free Mac
     timeout-minutes: 40
     concurrency: iphone
     environment: prod
