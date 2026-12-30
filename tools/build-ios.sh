@@ -15,7 +15,7 @@ npm ci --ignore-scripts
 npm run sync
 xcodebuild -version
 mkdir -p build
-# The build number is the date and time, because Apple needs it to rise and Codemagic restarts its own count when the app is added again.
+# The build number is the date and time, because Apple needs it to rise.
 # Signed ad hoc here; the real App Store signature is added at export.
 if ! xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
   -destination generic/platform=iOS -archivePath "$work/app.xcarchive" \

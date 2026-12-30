@@ -19,7 +19,7 @@ Five observers watch each turn: favourite direction, repeating pattern, what you
 Night 2: fox holes. Night 4: Guard joins. Night 5: only the next bet is shown. Night 7: Hunch joins. Night 8: only how sure they are. Hounds also get a little faster each night.
 
 ## The iPhone app
-- `capacitor.config.json`: the app's name and bundle id. Change them here and nowhere else
+- `capacitor.config.json`: the app's name and bundle id. Change them here and nowhere else. The version comes from `package.json`
 - `site/native.js`: saved progress and haptics on the phone
 - `tools/build-app.js`: makes `www/`, the copy of the game inside the app, with its fonts bundled
 - `tools/make-icon.js`: draws the icon and launch screen

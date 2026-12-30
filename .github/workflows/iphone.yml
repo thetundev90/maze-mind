@@ -26,6 +26,8 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci --ignore-scripts
       - run: npm test
+      - uses: actions/upload-artifact@v7
+        with: { name: web-game, path: www, retention-days: 14 }
   build:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -55,4 +57,4 @@ jobs:
         run: tools/build-ios.sh testflight
       - uses: actions/upload-artifact@v7
         if: failure()
-        with: { name: build-log, path: build/xcodebuild.log }
+        with: { name: build-log, path: build/xcodebuild.log, if-no-files-found: ignore }

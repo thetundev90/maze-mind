@@ -1,7 +1,9 @@
 // Makes www/, the copy of the game that goes inside the iPhone app. Run with: npm run build
 // The app's name and bundle id come from capacitor.config.json: change them there and nowhere else.
+// Its version comes from package.json.
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), at = (...p) => path.join(root, ...p);
 const { appId, appName } = JSON.parse(fs.readFileSync(at('capacitor.config.json'), 'utf8'));
+const { version } = JSON.parse(fs.readFileSync(at('package.json'), 'utf8'));
 const xml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 fs.rmSync(at('www'), { recursive: true, force: true }); fs.mkdirSync(at('www/fonts'), { recursive: true });
 for (const f of ['engine.js', 'art.js', 'sound.js', 'native.js', 'game.js', 'style.css']) fs.copyFileSync(at('site', f), at('www', f));
@@ -26,5 +28,5 @@ edit('site/index.html', 'www/index.html', [
   ['<script src="game.js">', '<script src="native.js">']
 ]);
 edit('ios/App/App/Info.plist', 'ios/App/App/Info.plist', [[/(?<=CFBundleDisplayName<\/key>\s*<string>)[^<]*/, xml(appName)]]);
-edit('ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.pbxproj', [[/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, `PRODUCT_BUNDLE_IDENTIFIER = ${appId};`]]);
-console.log(`www/ is ready: ${appName}, ${appId}`);
+edit('ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.pbxproj', [[/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, `PRODUCT_BUNDLE_IDENTIFIER = ${appId};`], [/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`]]);
+console.log(`www/ is ready: ${appName} ${version}, ${appId}`);
