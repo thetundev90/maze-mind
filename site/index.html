@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maze Mind</title>
+<meta name="claude:search" content="Maze Mind, a phone arcade maze chase game. The player swipes a fox through a moonlit hedge maze to gather moonberries while hounds learn the player's turning habits and bet on the next turn; breaking a habit fools them. Illustrated green garden look, with nights that get harder and a report on your own habits.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Londrina+Solid:wght@400;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top" hidden>
+    <div><b id="night">Night 1</b><span id="left"></span></div>
+    <div id="lives" role="img" aria-label="3 lives"></div>
+    <b id="score">0</b>
+    <button id="pause" class="icon" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></svg></button>
+  </header>
+  <main id="stage"><canvas id="cv" aria-label="Hedge maze"></canvas><div id="tip" role="status" hidden></div></main>
+  <footer id="read" hidden>
+    <div id="mind">
+      <p id="why">The pack is watching how you turn.</p>
+      <div id="bar"><i></i><u></u></div>
+    </div>
+    <button id="shadow"><canvas id="shIcon" width="112" height="112"></canvas><span id="shText">Shadow</span></button>
+  </footer>
+
+  <section id="home" class="screen">
+    <canvas id="poster" aria-hidden="true"></canvas>
+    <div class="copy">
+      <h1>Maze Mind</h1>
+      <p>The hounds learn how you turn. Build a habit, then break it.</p>
+      <button id="play" class="main">Play</button>
+      <button id="fresh" class="plain" hidden>Start again from night 1</button>
+      <div class="row"><span id="bestLine"></span><button id="sound" class="plain">Sound on</button></div>
+    </div>
+  </section>
+
+  <section id="report" class="screen" hidden>
+    <div class="sheet">
+      <h2 id="rTitle"></h2>
+      <p id="rSum"></p>
+      <h3>What the pack knows about you</h3>
+      <div id="rBars"></div>
+      <p id="rTip"></p>
+      <button id="next" class="main"></button>
+      <button id="rHome" class="plain">Home</button>
+    </div>
+  </section>
+
+  <section id="paused" class="screen" hidden>
+    <div class="sheet">
+      <h2>Paused</h2>
+      <p>Gather every moonberry, then run back to your den. Paw prints show where the pack thinks you will go. Turning another way when they are sure leaves them lost for a moment.</p>
+      <p>Your shadow runs the route they expect. Send it, then go somewhere else.</p>
+      <button id="resume" class="main">Keep running</button>
+      <button id="pSound" class="plain">Sound on</button>
+      <button id="forget" class="plain">Make the pack forget me</button>
+      <button id="quit" class="plain">Home</button>
+    </div>
+  </section>
+</div>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

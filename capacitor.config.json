@@ -1,0 +1,7 @@
+{
+  "appId": "com.samirovsky.mazemind",
+  "appName": "Maze Mind",
+  "webDir": "www",
+  "backgroundColor": "#17614f",
+  "ios": { "contentInset": "never", "scrollEnabled": false }
+}

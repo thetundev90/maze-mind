@@ -1,0 +1,58 @@
+# Every push and pull request runs the tests. A push to main then builds the iPhone app on GitHub's Macs, which are
+# free for public repositories, and sends it to TestFlight. Until the Apple key is saved it is only a test build.
+# Secrets: ASC_KEY_P8 (text of the key file), ASC_KEY_ID, ASC_ISSUER_ID. Variable: APPLE_TEAM_ID.
+name: iPhone app
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What to do with the build
+        type: choice
+        options: [testflight, test]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts
+      - run: npm test
+  build:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 40
+    concurrency: iphone
+    env:
+      HAS_KEY: ${{ secrets.ASC_KEY_P8 != '' }}
+      MODE: ${{ inputs.mode || 'testflight' }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Test build only
+        if: env.HAS_KEY == 'false' || env.MODE == 'test'
+        run: |
+          tools/build-ios.sh test
+          echo "::notice::This was only a test build. Nothing was sent to TestFlight."
+      - name: Build, sign and send to TestFlight
+        if: env.HAS_KEY == 'true' && env.MODE != 'test'
+        env:
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.ASC_KEY_P8 }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.ASC_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: tools/build-ios.sh testflight
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: build-log, path: build/xcodebuild.log }
