@@ -6,7 +6,7 @@
     "fullScreen": "ca-app-pub-3940256099942544/4411468910",
     "rewarded": "ca-app-pub-3940256099942544/1712485313"
   },
-  "real": { "app": "", "banner": "", "fullScreen": "", "rewarded": "" },
+  "real": { "app": "ca-app-pub-5159074935268135~6996512827", "banner": "ca-app-pub-5159074935268135/6628225048", "fullScreen": "ca-app-pub-5159074935268135/5315143370", "rewarded": "ca-app-pub-5159074935268135/5177889493" },
   "support": "games@mail.codeinterview.dev",
   "privacy": "https://thetundev90.github.io/maze-mind/privacy/"
 }
