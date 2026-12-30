@@ -53,8 +53,7 @@ if ! limit 12 "$work/export.log" xcodebuild -exportArchive -archivePath "$work/a
   -exportOptionsPlist "$work/export.plist" -allowProvisioningUpdates \
   -authenticationKeyPath "$work/key.p8" -authenticationKeyID "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
   -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"; then
-  tail -60 "$work/export.log" | clean
-  find "${TMPDIR:-/tmp}" -name 'IDEDistribution*.log' 2>/dev/null | while read -r f; do echo "--- ${f##*/}"; tail -25 "$f" | cut -c1-400 | clean; done
+  grep -hoE 'error: .*|NSLocalized(Description|RecoverySuggestion)=[^,}]*' "$work/export.log" | cut -c1-300 | sort -u | head -20 | clean || true
   exit 1
 fi
 tail -5 "$work/export.log" | clean
