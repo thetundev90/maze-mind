@@ -22,7 +22,7 @@ Night 2: fox holes. Night 4: Guard joins. Night 5: only the next bet is shown. N
 - `capacitor.config.json`: the app's name and bundle id. Change them here and nowhere else. The version comes from `package.json`
 - `site/native.js`: saved progress and haptics on the phone
 - `tools/build-app.js`: makes `www/`, the copy of the game inside the app, with its fonts bundled
-- `tools/make-icon.js`: draws the icon and launch screen
+- `tools/make-icon.js`: draws the launch screen (the app icon is a finished picture)
 - `tools/build-ios.sh`: builds, signs and uploads. Needs a Mac, so GitHub runs it
 - `.github/workflows/iphone.yml`: tests every change, and sends each push to `main` to TestFlight
 
