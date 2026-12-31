@@ -32,7 +32,7 @@ jobs:
   build:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: macos-26-intel # the same Xcode as macos-26, which often has no free Mac
+    runs-on: xcode-27 # has the iOS 27 SDK, which Apple requires from April 2027
     timeout-minutes: 35
     concurrency: iphone
     environment: prod

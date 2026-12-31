@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the iPhone app on a Mac with Xcode 26 or later. Usage: tools/build-ios.sh test | testflight | public
+# Builds the iPhone app on a Mac with Xcode 27 or later. Usage: tools/build-ios.sh test | testflight | public
 #   test        only checks that the app builds; needs no Apple account
 #   testflight  signs it and sends it to Apple, for your own testers only
 #   public      the same, but the build may go on the public App Store
@@ -35,6 +35,8 @@ limit() {
 npm ci --ignore-scripts
 npm run sync
 xcodebuild -version
+sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+if [ "${sdk%%.*}" -lt 27 ]; then echo "This Mac has the iOS $sdk SDK. Apple requires 27 or later from April 2027."; exit 1; fi
 mkdir -p build
 # The build number is the date and time, because Apple needs it to rise.
 # Signed ad hoc here; the real App Store signature is added at export.
