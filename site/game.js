@@ -3,8 +3,10 @@ const M = window.MM, A = window.ART, S = window.SOUND, $ = id => document.getEle
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store = { // progress lives in this browser; the game still works if storage is blocked
   get(k, d) { try { const v = JSON.parse(localStorage.getItem('mazemind.' + k)); return v == null ? d : v; } catch (e) { return d; } },
-  set(k, v) { if (window.NATIVE) NATIVE.save(k, v); try { localStorage.setItem('mazemind.' + k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { try { localStorage.setItem('mazemind.' + k, JSON.stringify(v)); } catch (e) {} return window.NATIVE ? NATIVE.save(k, v) : Promise.resolve(); }
 };
+const ads = window.Ads, shop = window.Shop; // iPhone app only, see ads.js and shop.js
+const onward = f => ads ? ads.next(f) : f(); // leaving the report
 let mind = M.newMind(store.get('mind')), run = store.get('run'), best = store.get('best', { score: 0, night: 0 });
 let seen = store.get('tips', {}), g = null, mode = 'home', wait = false, after = 0, clock = 0, slow = 0;
 let fx = [], shake = 0, still = null, view = { u: 40, ox: 0, oy: 0, w: 0, h: 0, dpr: 1 }, lastBet = '';
@@ -29,7 +31,7 @@ const at = (x, y) => [view.ox + x * view.u, view.oy + y * view.u];
 
 // ---- Screens
 function show(m) {
-  mode = m;
+  mode = m; if (ads) ads.home(m === 'home');
   for (const id of ['home', 'report', 'paused']) $(id).hidden = id !== m;
   const playing = m !== 'home';
   $('top').hidden = $('read').hidden = !playing; $('app').classList.toggle('on', playing);
@@ -48,7 +50,7 @@ function tip(key, text, big) {
 }
 function startNight(night, carry) {
   g = M.newNight(night, mind, carry); fx = []; lastBet = '';
-  store.set('run', run = { night, score: g.score, lives: g.lives, charge: g.charge });
+  store.set('run', run = { night, score: g.score, lives: g.lives, charge: g.charge, again: carry && carry.again });
   show('play'); fit(); hud();
   ready();
 }
@@ -106,10 +108,10 @@ function habits() {
   return { rows, tell: rows.reduce((a, b) => edge(b) > edge(a) ? b : a) };
 }
 function report(won) {
-  const s = g.stats, h = habits(), record = g.score > best.score;
+  const s = g.stats, h = habits(), record = g.score > best.score, was = run; // was: how this night began
   store.set('mind', { turns: mind.turns, pattern: mind.pattern, appetite: mind.appetite, nerves: mind.nerves, w: mind.w });
   if (record) store.set('best', best = { score: g.score, night: g.night });
-  if (won) run = { night: g.night + 1, score: g.score, lives: Math.min(3, g.lives + 1), charge: g.charge }; else run = null;
+  if (won) run = { night: g.night + 1, score: g.score, lives: Math.min(3, g.lives + 1), charge: g.charge, again: was.again }; else run = null;
   store.set('run', run);
   $('rTitle').textContent = won ? 'Home safe' : 'The pack got you';
   $('rSum').textContent = 'They guessed ' + s.right + ' of your ' + s.bets + ' turns. You fooled them ' + (s.fooled === 1 ? 'once' : s.fooled + ' times') + '. ' +
@@ -121,6 +123,8 @@ function report(won) {
   }));
   $('rTip').textContent = h.tell[3];
   $('next').textContent = won ? 'Night ' + (g.night + 1) : 'Run again';
+  $('rHelp').textContent = ''; if (ads) ads.roundOver();
+  if (shop && !won && !was.again) shop.offer($('rHelp'), 'Try night ' + g.night + ' again', () => startNight(was.night, { ...was, lives: 1, again: true }));
   show('report');
 }
 function burst(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 1 + Math.random() * 3; fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, t: 0, len: .5 + Math.random() * .4, col: cols[i % cols.length], r: .04 + Math.random() * .05 }); } }
@@ -214,7 +218,7 @@ function frame(now) {
     }
     S.pace(1 + Math.max(0, 3.5 - (g.near || 9)) * .16);
   } else if (g.state !== 'run' && after > 0 && (after -= dt) <= 0) {
-    if (g.state === 'caught') { store.set('run', run = { night: g.night, score: run.score, lives: g.lives, charge: g.charge }); M.revive(g); hud(); S.music(true); tip('', 'Swipe to run'); }
+    if (g.state === 'caught') { store.set('run', run = { ...run, lives: g.lives, charge: g.charge }); M.revive(g); hud(); S.music(true); tip('', 'Swipe to run'); }
     else report(g.state === 'won');
   }
   readout(); draw();
@@ -252,13 +256,14 @@ $('shadow').addEventListener('pointerdown', shadow);
 $('shadow').addEventListener('click', e => { if (!e.detail) shadow(); });
 $('pause').onclick = pause;
 $('resume').onclick = () => { show('play'); if (!wait) tip('', 'Swipe to run'); };
-$('play').onclick = () => { S.wake(); const r = run; r ? startNight(r.night, { score: r.score, lives: r.lives, charge: r.charge }) : startNight(1); };
+$('play').onclick = () => { S.wake(); run ? startNight(run.night, run) : startNight(1); };
 $('fresh').onclick = () => { S.wake(); startNight(1); };
-$('next').onclick = () => { S.wake(); run ? startNight(run.night, { score: run.score, lives: run.lives, charge: run.charge }) : startNight(1); };
-$('rHome').onclick = $('quit').onclick = () => show('home');
+$('next').onclick = () => { S.wake(); onward(() => run ? startNight(run.night, run) : startNight(1)); };
+$('rHome').onclick = () => onward(() => show('home')); $('quit').onclick = () => show('home');
 $('forget').onclick = e => { mind = M.newMind(); store.set('mind', null); if (g) { g.mind = mind; } e.target.textContent = 'They have forgotten you'; setTimeout(() => e.target.textContent = 'Make the pack forget me', 2000); };
 const soundText = () => { for (const id of ['sound', 'pSound']) $(id).textContent = S.on ? 'Sound on' : 'Sound off'; };
 $('sound').onclick = $('pSound').onclick = () => { S.wake(); S.set(!S.on); store.set('sound', S.on); soundText(); };
+if (shop) { const state = store.get('shop', {}); shop.start({ state, keep: () => store.set('shop', state) }); }
 soundText(); show('home');
 if (document.fonts) document.fonts.load('900 20px "Londrina Solid"').catch(() => {});
 window.MAZE = { get g() { return g; }, get wait() { return wait; }, get mode() { return mode; }, go }; // for tools/test.js
