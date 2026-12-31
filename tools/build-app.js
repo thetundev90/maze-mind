@@ -28,6 +28,6 @@ edit('site/index.html', 'www/index.html', [
   ['<script src="game.js">', '<script src="ads.js"></script>\n<script src="shop-items.js"></script>\n<script src="shop.js"></script>\n<script src="native.js">']
 ]);
 edit('ios/App/App/Info.plist', 'ios/App/App/Info.plist', [[/(?<=CFBundleDisplayName<\/key>\s*<string>)[^<]*/, xml(appName)]]);
-edit('ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.pbxproj', [[/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, `PRODUCT_BUNDLE_IDENTIFIER = ${appId};`], [/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`]]);
+edit('ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App.xcodeproj/project.pbxproj', [[/PRODUCT_BUNDLE_IDENTIFIER = [^;]+?(?=(\.Clip(UITests)?)?;)/g, `PRODUCT_BUNDLE_IDENTIFIER = ${appId}`], [/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`]]);
 require('./use-ads')();
 console.log(`www/ is ready: ${appName} ${version}, ${appId}`);
